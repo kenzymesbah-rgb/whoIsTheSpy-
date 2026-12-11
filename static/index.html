@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who Is the Spy? | من هو الجاسوس؟</title>
+<style>
+:root{
+    --bg:#12141f;
+    --card:#1e2235;
+    --ac:#7c5cff;
+    --ac2:#ff5c8a;
+    --tx:#eef0ff;
+    --mu:#9aa0c0;
+    --ok:#3ddc97;
+}
+*{
+    box-sizing:border-box
+}
+body{
+    margin:0;
+    background:radial-gradient(circle at top,#232850,var(--bg));
+    color:var(--tx);
+    font-family:system-ui,"Segoe UI",Tahoma,sans-serif;
+    min-height:100vh;
+}
+#app{
+    max-width:720px;
+    margin:0 auto;
+    padding:16px;
+}
+h1{text-align:center
+;margin:8px 0;
+}
+h2{
+    margin:.3em 0;
+}
+.card{
+    background:var(--card);
+    border-radius:16px;padding:16px;
+    margin:12px 0;
+    box-shadow:0 6px 20px #0005;
+    animation:in .3s;
+}
+@keyframes in{
+    from{
+        opacity:0;
+        transform:translateY(8px);
+    }
+}
+input,button{
+    font:inherit;
+    border-radius:10px;
+    border:0;
+    padding:12px;
+    margin:4px 0;
+}
+input{
+    width:100%;
+    background:#12152a;
+    color:var(--tx);
+    border:1px solid #333a66;
+}
+button{
+    background:var(--ac);
+    color:#fff;
+    cursor:pointer;
+    font-weight:600;
+}
+button:disabled{
+    opacity:.4;
+    cursor:default;
+}
+button.alt{
+    background:var(--ac2)
+}
+button.ghost{
+    background:#2c3256;
+}
+.row{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+.row>*{flex:1}
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+    gap:8px;
+}
+.pl{
+    background:#12152a;
+    border-radius:12px;
+    padding:10px;
+    text-align:center;
+    border:2px solid transparent;
+}
+.pl.sel{
+    border-color:var(--ac2);
+}
+.pl.turn{
+    border-color:var(--ok)
+}
+.pl.off{
+    opacity:.4;
+}
+.av{
+    font-size:2rem
+}
+.mu{
+    color:var(--mu)
+}
+.code{
+    font-size:2.2rem;
+    letter-spacing:.3em;
+    text-align:center;
+    font-weight:800
+}
+.msg{
+    padding:4px 0
+}
+.sys{
+    color:var(--mu);
+    font-style:italic
+}
+#chat{
+    max-height:260px;
+    overflow:auto
+}
+.tm{
+    float:inline-end;
+    background:var(--ac2);
+    border-radius:20px;
+    padding:2px 12px;
+    font-weight:700
+}
+.err{
+    color:#ff7b7b;
+    text-align:center
+}
+.wb{
+    text-align:center;
+    font-size:1.1rem
+}
+.big{
+    font-size:2rem;
+    font-weight:800;
+    text-align:center
+}
+@media(max-width:480px){.code{font-size:1.6rem}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const T={en:{title:"Who Is the Spy?",name:"Your username",code:"Room code",create:"Create Room",join:"Join Room",lang:"العربية",
+how:"How to play: everyone gets a secret word, except the Spy who gets a similar one. Give clues in turn without saying your word, discuss, then vote out the Spy.",
+copy:"Copy Room Code",copied:"Copied!",players:"Players",host:"Host",start:"Start Game",need:"At least 3 players needed (max 10).",
+wait:"Waiting for the host to start...",word:"Your secret word",show:"Show",hide:"Hide",cont:"Continue",waitall:"Waiting for others...",
+rolesInfo:"Memorize your word. Someone has a different word - maybe you!",yourturn:"Your turn! Give a clue",turnof:"Turn of",clue:"Clue (don't say your word)",
+send:"Send",clues:"Clues",disc:"Discussion: who is suspicious?",msg:"Message",vote:"Who is the Spy?",submit:"Submit Vote",voted:"Votes in",
+revote:"Tie! Revote among the tied players.",voteDone:"Vote submitted",results:"Results",spyis:"The Spy was",words:"Words",civ:"Players",spyw:"Spy",
+accused:"Most voted",none:"Nobody (tie)",win1:"Players win! The Spy was caught.",win2:"The Spy wins!",again:"Play Again",score:"Scoreboard",votes:"votes",
+noname:"Enter a username.",noroom:"Room not found.",active:"Game already in progress.",full:"Room is full.",taken:"Name already taken.",min:"Need at least 3 connected players.",
+secret:"You can't use your secret word!",badvote:"Invalid vote.",badtoken:"",joined:"joined",left:"left",back:"reconnected",aborted:"Too few players - round cancelled.",
+leave:"Leave Room",end:"End Game for Everyone",cl:"Leave the room?",ce:"End the game for ALL players?",revoteMsg:"Tie - revote!",you:"(you)",skip:"Waiting for"},
+ar:{title:"من هو الجاسوس؟",name:"اسم المستخدم",code:"رمز الغرفة",create:"إنشاء غرفة",join:"انضمام لغرفة",lang:"English",
+how:"طريقة اللعب: يحصل الجميع على كلمة سرية، ما عدا الجاسوس فيحصل على كلمة مشابهة. أعطوا تلميحات بالدور دون ذكر الكلمة، ثم ناقشوا وصوّتوا لكشف الجاسوس.",
+copy:"نسخ رمز الغرفة",copied:"تم النسخ!",players:"اللاعبون",host:"المضيف",start:"ابدأ اللعبة",need:"يلزم 3 لاعبين على الأقل (الحد الأقصى 10).",
+wait:"بانتظار المضيف لبدء اللعبة...",word:"كلمتك السرية",show:"إظهار",hide:"إخفاء",cont:"متابعة",waitall:"بانتظار الباقين...",
+rolesInfo:"احفظ كلمتك. أحدهم لديه كلمة مختلفة - ربما أنت!",yourturn:"دورك! أعطِ تلميحاً",turnof:"دور",clue:"التلميح (لا تذكر كلمتك)",
+send:"إرسال",clues:"التلميحات",disc:"النقاش: من المشتبه به؟",msg:"رسالة",vote:"من هو الجاسوس؟",submit:"تأكيد التصويت",voted:"الأصوات",
+revote:"تعادل! إعادة التصويت بين المتعادلين.",voteDone:"تم التصويت",results:"النتائج",spyis:"الجاسوس كان",words:"الكلمات",civ:"اللاعبون",spyw:"الجاسوس",
+accused:"الأكثر أصواتاً",none:"لا أحد (تعادل)",win1:"فاز اللاعبون! تم كشف الجاسوس.",win2:"فاز الجاسوس!",again:"العب مجدداً",score:"لوحة النقاط",votes:"أصوات",
+noname:"أدخل اسم المستخدم.",noroom:"الغرفة غير موجودة.",active:"اللعبة جارية بالفعل.",full:"الغرفة ممتلئة.",taken:"الاسم مستخدم.",min:"يلزم 3 لاعبين متصلين على الأقل.",
+secret:"لا يمكنك استخدام كلمتك السرية!",badvote:"تصويت غير صالح.",badtoken:"",joined:"انضم",left:"غادر",back:"عاد",aborted:"عدد اللاعبين قليل - أُلغيت الجولة.",
+leave:"مغادرة الغرفة",end:"إنهاء اللعبة للجميع",cl:"هل تريد مغادرة الغرفة؟",ce:"إنهاء اللعبة لجميع اللاعبين؟",revoteMsg:"تعادل - إعادة التصويت!",you:"(أنت)",skip:"بانتظار"}};
+let L=localStorage.lang||'en',S=null,ws,err='',show=false,sel=null,tick;
+const t=k=>T[L][k]??k,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),$=id=>document.getElementById(id);
+const AV="🦊🐼🐯🐸🐵🦁🐙🦄🐲🐧";
+const send=o=>ws&&ws.readyState==1&&ws.send(JSON.stringify(o));
+function conn(){
+  ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host);
+  ws.onopen=()=>{let k=sessionStorage.tok;if(k)send({t:'reconnect',token:k})};
+  ws.onmessage=e=>{let m=JSON.parse(e.data);
+    if(m.t=='token')sessionStorage.tok=m.token;
+    else if(m.t=='error'){if(m.key=='badtoken'){sessionStorage.removeItem('tok');S=null}else err=m.key;render()}
+    else if(m.t=='left'){S=null;err='';show=false;sel=null;sessionStorage.removeItem('tok');render()}
+    else if(m.t=='state'){if(S&&S.phase!=m.phase){show=false;sel=null}S=m;err='';render()}};
+  ws.onclose=()=>setTimeout(conn,1500)}
+const P=id=>S.players.find(p=>p.id==id)||{name:'?',av:0};
+const pc=(p,x='')=>`<div class="pl ${p.on?'':'off'} ${x}"><div class="av">${AV[p.av]}</div><b>${esc(p.name)}</b>${p.id==S.me?' '+t('you'):''}${p.id==S.host?' 👑':''}<div class="mu">⭐ ${p.score}</div></div>`;
+const plist=()=>`<div class="grid">${S.players.map(p=>pc(p,p.id==S.turn?'turn':'')).join('')}</div>`;
+const tm=()=>S.left?`<span class="tm" id="tm">${S.left}</span>`:'';
+const chatH=()=>S.chat.map(m=>m.sys?`<div class="msg sys">${esc(m.name)} ${t(m.sys=='revote'?'revoteMsg':m.sys)}</div>`:`<div class="msg"><b>${esc(m.name)}:</b> ${esc(m.text)}</div>`).join('');
+function wordBar(){return S.word?`<div class="card wb">${t('word')}: <b>${show?esc(S.word):'••••••'}</b> <button class="ghost" onclick="show=!show;render()">${t(show?'hide':'show')}</button></div>`:''}
+function view(){
+  if(!S)return `<div class="card"><input id="nm" maxlength="16" placeholder="${t('name')}" value="${esc(window._n||'')}"><input id="rc" maxlength="5" placeholder="${t('code')}" style="text-transform:uppercase">
+   <div class="row"><button onclick="go('create')">${t('create')}</button><button class="alt" onclick="go('join')">${t('join')}</button></div></div><div class="card mu">${t('how')}</div>`;
+  const h=S.host==S.me;
+  switch(S.phase){
+  case'waiting':return `<div class="card"><div class="mu" style="text-align:center">${t('code')}</div><div class="code">${S.code}</div>
+    <div class="row"><button class="ghost" onclick="cp()">${t('copy')}</button></div></div>
+    <div class="card"><h2>${t('players')} (${S.players.filter(p=>p.on).length}/10)</h2>${plist()}<p class="mu">${t('need')}</p>
+    ${h?`<button style="width:100%" onclick="send({t:'start'})" ${S.players.filter(p=>p.on).length<3?'disabled':''}>${t('start')}</button>`:`<p class="mu">${t('wait')}</p>`}</div><div class="card" id="chat">${chatH()}</div>${chatIn()}`;
+  case'roles':return `<div class="card">${tm()}<h2>${t('word')}</h2><div class="big">${show?esc(S.word):'••••••'}</div><p class="mu">${t('rolesInfo')}</p>
+    <div class="row"><button class="ghost" onclick="show=!show;render()">${t(show?'hide':'show')}</button><button onclick="send({t:'ready'})" ${S.ready?'disabled':''}>${S.ready?t('waitall'):t('cont')}</button></div></div>`;
+  case'clue':{const my=S.turn==S.me;return wordBar()+`<div class="card">${tm()}<h2>${my?t('yourturn'):t('turnof')+' '+esc(P(S.turn).name)}</h2>${plist()}
+    ${my?`<input id="cl" maxlength="40" placeholder="${t('clue')}" onkeydown="if(event.key=='Enter')sc()"><button style="width:100%" onclick="sc()">${t('send')}</button>`:''}</div>
+    <div class="card"><h2>${t('clues')}</h2>${S.clues.map(c=>`<div class="msg"><b>${esc(c.name)}:</b> ${esc(c.text)}</div>`).join('')}</div>`+errH()}
+  case'discussion':return wordBar()+`<div class="card">${tm()}<h2>${t('disc')}</h2>${plist()}</div><div class="card"><b>${t('clues')}</b>${S.clues.map(c=>`<div class="msg">${esc(c.name)}: ${esc(c.text)}</div>`).join('')}</div><div class="card" id="chat">${chatH()}</div>${chatIn()}`;
+  case'voting':{const done=S.myvote;return wordBar()+`<div class="card">${tm()}<h2>${t('vote')}</h2>${S.revote?`<p class="err">${t('revote')}</p>`:''}
+    <div class="grid">${S.cands.filter(i=>i!=S.me).map(i=>`<div onclick="${done?'':`sel='${i}';render()`}">${pc(P(i),sel==i||S.myvote==i?'sel':'')}</div>`).join('')}</div>
+    <button style="width:100%" ${done||!sel?'disabled':''} onclick="send({t:'vote',target:sel})">${done?t('voteDone'):t('submit')}</button>
+    <p class="mu">${t('voted')}: ${S.voted.length}/${S.players.filter(p=>p.on).length}</p></div>`+errH()}
+  case'results':{const r=S.result;return `<div class="card"><h2>${t('results')}</h2><div class="big">${t(r.spy_won?'win2':'win1')}</div>
+    <p>${t('spyis')}: <b>${esc(P(r.spy).name)}</b> ${AV[P(r.spy).av]}</p><p>${t('words')}: ${t('civ')} <b>${esc(r.civ)}</b> / ${t('spyw')} <b>${esc(r.spyw)}</b></p>
+    <p>${t('accused')}: <b>${r.accused?esc(P(r.accused).name):t('none')}</b></p>
+    ${S.players.map(p=>`<div class="msg">${esc(p.name)}: ${r.tally[p.id]||0} ${t('votes')}${r.ballots[p.id]?' → '+esc(P(r.ballots[p.id]).name):''}</div>`).join('')}</div>
+    <div class="card"><h2>${t('score')}</h2>${[...S.players].sort((a,b)=>b.score-a.score).map(p=>`<div class="msg">${AV[p.av]} ${esc(p.name)} — <b>${p.score}</b></div>`).join('')}
+    ${h?`<button style="width:100%" onclick="send({t:'start'})">${t('again')}</button>`:`<p class="mu">${t('wait')}</p>`}</div>`}}}
+const errH=()=>err?`<div class="err">${t(err)}</div>`:'';
+const chatIn=()=>`<div class="row"><input id="ms" maxlength="200" placeholder="${t('msg')}" onkeydown="if(event.key=='Enter')sm()"><button style="flex:0 0 90px" onclick="sm()">${t('send')}</button></div>`;
+function go(k){window._n=$('nm').value;send({t:k,name:$('nm').value,code:$('rc').value,lang:L})}
+function sm(){let v=$('ms').value.trim();if(v){send({t:'chat',text:v});$('ms').value=''}}
+function sc(){let v=$('cl').value.trim();if(v)send({t:'clue',text:v})}
+function cp(){navigator.clipboard&&navigator.clipboard.writeText(S.code);event.target.textContent=t('copied')}
+function setLang(){L=L=='en'?'ar':'en';localStorage.lang=L;render()}
+function render(){
+  const a=document.activeElement,id=a&&a.id,val=a&&a.value;
+  document.documentElement.lang=L;document.documentElement.dir=L=='ar'?'rtl':'ltr';
+  $('app').innerHTML=`<h1>🕵️ ${t('title')}</h1><div class="row" style="justify-content:center"><button class="ghost" style="flex:0 0 auto" onclick="setLang()">🌐 ${t('lang')}</button>${S?`<button class="alt" style="flex:0 0 auto" onclick="if(confirm(t('cl')))send({t:'leave'})">🚪 ${t('leave')}</button>`:''}${S&&S.host==S.me?`<button class="ghost" style="flex:0 0 auto" onclick="if(confirm(t('ce')))send({t:'end'})">⛔ ${t('end')}</button>`:''}</div>`+(!S&&err?`<div class="err">${t(err)}</div>`:'')+view();
+  if(id&&$(id)){$(id).value=val;$(id).focus()}
+  const c=$('chat');if(c)c.scrollTop=c.scrollHeight;
+}
+setInterval(()=>{if(S&&S.left>0){S.left--;const e=$('tm');if(e)e.textContent=S.left}},1000);
+render();conn();
+</script>
+</body>
+</html>
