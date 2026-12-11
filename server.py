@@ -255,4 +255,5 @@ def main(port):
     while True:
         c, a = srv.accept(); threading.Thread(target=client, args=(c, a), daemon=True).start()
 
-if __name__ == "__main__": main(int(sys.argv[1]) if len(sys.argv) > 1 else 8765)
+if __name__ == "__main__":
+    main(int(os.environ.get("PORT", 8765)))
